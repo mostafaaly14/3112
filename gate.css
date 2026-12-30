@@ -1,0 +1,627 @@
+body.gate-locked { overflow: hidden; }
+#intro-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(246,239,225,.56);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  opacity: 1;
+  transition: opacity 260ms ease;
+  color: #514960;
+}
+#intro-gate[hidden] { display: none; }
+#intro-gate.is-unlocking { opacity: 0; pointer-events: none; }
+.gate-layout {
+  width: min(100%, 590px);
+  display: grid;
+  grid-template-columns: minmax(54px,1fr) minmax(154px,230px) minmax(54px,1fr);
+  gap: clamp(10px,3vw,28px);
+  align-items: center;
+  justify-items: center;
+}
+.pixel-face {
+  display: block;
+  width: min(100%, 128px);
+  height: auto;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(3px 4px 0 rgba(75,58,61,.13));
+}
+.unlock-form {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.unlock-form label {
+  color: #554a62;
+  text-align: center;
+  font: italic clamp(18px,2.4vw,22px) Georgia,serif;
+  margin-bottom: 2px;
+}
+#gate-password {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 13px 14px;
+  min-height: 52px;
+  text-align: center;
+  color: #473c58;
+  letter-spacing: .25em;
+  font: 21px Georgia,serif;
+  letter-spacing: .25em;
+  outline: none;
+  background: #fcf8ed;
+  border: 1.5px solid #8f8497;
+  border-radius: 6px 8px 5px 9px;
+  box-shadow: 2px 3px 0 #786a8420;
+}
+#gate-password::placeholder { color: #a599b0; }
+#gate-password:focus { border-color: #5f526f; box-shadow: 0 0 0 3px #a99bb143; }
+#gate-password[aria-invalid=true] { border-color: #ad6668; }
+.gate-unlock {
+  align-self: center;
+  min-height: 42px;
+  padding: 9px 23px;
+  background: #88798f;
+  border: 1px solid #726378;
+  border-radius: 6px 8px 8px 5px;
+  box-shadow: 2px 3px 0 #60536a22;
+  cursor: pointer;
+  font: italic 16px Georgia,serif;
+  color: #fffaf0;
+  transition: background .2s ease;
+}
+.gate-unlock:hover, .gate-unlock:focus-visible { background: #77677e; }
+#gate-feedback {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(90vw,270px);
+  margin: 12px 0 0;
+  color: #8c4f52;
+  text-align: center;
+  font: 14px/1.4 Georgia,serif;
+}
+@media(max-width:480px) {
+  #intro-gate { padding: 12px; }
+  .gate-layout { grid-template-columns: minmax(42px,1fr) minmax(130px,1.85fr) minmax(42px,1fr); gap: 8px; }
+  .pixel-face { width: min(100%,86px); }
+  #gate-password { padding-inline: 6px; }
+  .gate-unlock { min-height: 44px; }
+}
+@media(prefers-reduced-motion:reduce) { #intro-gate { transition: none; } }
+
+/* Full-size portraits occupy the left and right thirds of the intro. */
+.gate-layout {
+  width: min(100%, 1640px);
+  grid-template-columns: minmax(0,1fr) clamp(160px,18vw,250px) minmax(0,1fr);
+  gap: clamp(12px,2.2vw,34px);
+}
+.pixel-face {
+  width: min(100%, 520px, 78svh);
+  filter: drop-shadow(7px 11px 0 rgba(75,58,61,.10));
+  transform-origin: 50% 62%;
+}
+#face-left, #face-right { filter: none; }
+.pixel-face img { display: block; width: 100%; height: auto; image-rendering: auto; }
+.gate-layout[data-mood="typing"] #face-right { animation: curious-right .72s ease-in-out infinite alternate; }
+@keyframes curious-right { from { transform:translate(0,-2px) rotate(1deg) } to { transform:translate(-8px,-9px) rotate(-2deg) } }
+.gate-layout[data-mood="wrong"] #face-right { animation: puzzled .48s ease-in-out both; }
+@keyframes puzzled { 0%,100% { transform:rotate(0) } 25% { transform:rotate(-4deg) } 75% { transform:rotate(4deg) } }
+.gate-layout[data-mood="happy"] #face-right { animation: celebrate .5s ease-in-out both; }
+@keyframes celebrate { 0%,100% { transform:translateY(0) scale(1) } 46% { transform:translateY(-27px) scale(1.025) } }
+@media(max-width:700px) {
+  .gate-layout { gap: 5px; grid-template-columns: minmax(0,1fr) minmax(126px,1.22fr) minmax(0,1fr); }
+  .pixel-face { width: min(100%, 275px, 55svh); filter:drop-shadow(3px 5px 0 #4b3a3d18) }
+  .unlock-form label { font-size:16px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gate-layout .pixel-face, .gate-layout[data-mood] .pixel-face { animation:none!important; }
+}
+
+/* Cloudscape and interactive dragon are confined to the locked welcome screen. */
+#intro-gate {
+  isolation:isolate;
+  overflow:hidden;
+  background:#b2c6e6;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+#gate-dragon-scene {
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+  background:linear-gradient(150deg,#f5d2ca,#b4c9e7 56%,#dce6f4);
+}
+#gate-dragon-scene::before {
+  content:"";
+  position:absolute;
+  inset:-7%;
+  background:url("dragon-entrance/sky.webp") center/cover no-repeat;
+  animation:cloud-flight 38s ease-in-out infinite alternate;
+  will-change:transform;
+}
+#gate-dragon-scene::after {
+  content:"";
+  position:absolute;
+  inset:-20%;
+  background:radial-gradient(ellipse at 0% 70%,#f6e7ee55,transparent 29%),radial-gradient(ellipse at 90% 50%,#e9f5ff33,transparent 25%);
+  filter:blur(20px);
+  animation:cloud-mist 22s ease-in-out infinite alternate;
+}
+#gate-dragon {
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:2;
+}
+.gate-layout {
+  position:relative;
+  z-index:3;
+  transform:translateY(clamp(45px,8.5svh,80px));
+}
+.unlock-form label {
+  color:#473e59;
+  text-shadow:0 1px 10px #fff9,0 1px 2px #fff8;
+}
+#gate-feedback {text-shadow:0 1px 4px #fff;}
+@keyframes cloud-flight {
+  from{transform:translate3d(-2.9%,1%,0) scale(1.015)}
+  to{transform:translate3d(2.9%,-1%,0) scale(1.055)}
+}
+@keyframes cloud-mist {from{transform:translateX(-5%)}to{transform:translateX(5%)}}
+@media(max-height:540px) {
+  .gate-layout{transform:translateY(25px)}
+  .pixel-face{max-width:46svh}
+}
+@media(prefers-reduced-motion:reduce) {
+  #gate-dragon-scene::before,#gate-dragon-scene::after{animation:none}
+}
+
+/* The welcome screen is now just dragon, sky and unlock field. */
+#intro-gate .gate-layout {
+  display:flex;
+  width:min(250px,78vw);
+  align-items:center;
+  justify-content:center;
+  transform:translateY(clamp(35px,6svh,65px));
+}
+#intro-gate .unlock-form {width:100%}
+.collage-sticker {
+  position:absolute;
+  display:block;
+  width:clamp(55px,6.7vw,100px);
+  aspect-ratio:1;
+  pointer-events:none;
+  user-select:none;
+  z-index:2;
+  filter:drop-shadow(2px 4px 2px #51453531);
+}
+.collage-sticker img {display:block;width:100%;height:auto;image-rendering:auto}
+.collage-sticker.sticker-left {left:clamp(23px,5.6vw,82px);top:clamp(10px,2.3svh,27px);transform:rotate(-9deg)}
+.collage-sticker.sticker-right {right:clamp(23px,5.6vw,82px);bottom:clamp(9px,2.3svh,27px);transform:rotate(11deg)}
+@media(max-width:700px){
+  .collage-sticker {width:clamp(52px,13vw,72px)}
+  .collage-sticker.sticker-left {left:18px;top:10px}
+  .collage-sticker.sticker-right {right:18px;bottom:10px}
+}
+
+/* Dreamy, rounded typography and airy controls to match the cloud entrance. */
+@font-face {
+  font-family: 'Nunito';
+  src: url('fonts/nunito-regular.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url('fonts/nunito-bold.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
+#intro-gate {
+  font-family: 'Nunito', ui-rounded, 'Segoe UI', sans-serif;
+}
+#intro-gate .gate-layout {
+  width: min(310px, 86vw);
+  transform: translateY(clamp(32px, 6svh, 65px));
+}
+#intro-gate .unlock-form {
+  align-items: center;
+  gap: 14px;
+}
+#intro-gate .unlock-form label {
+  font: 700 clamp(24px, 3vw, 30px)/1.15 'Nunito', ui-rounded, sans-serif;
+  letter-spacing: -.025em;
+  color: #293657;
+  text-shadow: 0 1px 12px #f8ebfae6;
+  margin: 0 0 4px;
+}
+#gate-password {
+  font: 700 22px/1.2 'Nunito', ui-rounded, sans-serif;
+  letter-spacing: .38em;
+  color: #293657;
+  padding: 16px 18px 16px calc(18px + .38em);
+  min-height: 58px;
+  border-radius: 999px;
+  background: rgba(255, 251, 255, .73);
+  border: 1.5px solid rgba(255, 255, 255, .92);
+  box-shadow: 0 5px 22px #4a5e8a25, inset 0 1px 2px #fff;
+  backdrop-filter: blur(11px);
+  transition: box-shadow .2s, border-color .2s, background .2s;
+}
+#gate-password::placeholder { color:#6c7196; opacity:.8; }
+#gate-password:focus {
+  background: rgba(255,255,255,.94);
+  border-color: #748ac7;
+  box-shadow: 0 0 0 4px #e9edff8c, 0 6px 22px #50638b30;
+}
+#gate-password[aria-invalid=true] { border-color:#af5369; }
+#intro-gate .gate-unlock {
+  font: 700 16px/1.2 'Nunito', ui-rounded, sans-serif;
+  letter-spacing: .025em;
+  min-height: 48px;
+  min-width: 142px;
+  padding: 12px 30px;
+  border-radius: 999px;
+  border: 1px solid #e6eaff99;
+  background: linear-gradient(155deg,#728bc6,#526baf);
+  color: #fff;
+  box-shadow: 0 5px 15px #3b528438, inset 0 1px 0 #ffffff50;
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+#intro-gate .gate-unlock:hover, #intro-gate .gate-unlock:focus-visible {
+  background: linear-gradient(155deg,#687fbe,#465c9b);
+  box-shadow: 0 7px 17px #3b52844d, inset 0 1px 0 #ffffff50;
+  transform: translateY(-2px);
+}
+#intro-gate .gate-unlock:active { transform: translateY(1px); }
+#intro-gate .gate-unlock:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+#gate-feedback {
+  font: 700 14px/1.4 'Nunito', ui-rounded, sans-serif;
+  color: #77374d;
+  text-shadow: 0 1px 6px #fff;
+  max-width: 86vw;
+}
+@media(max-height:540px) {
+  #intro-gate .gate-layout { transform:translateY(22px); }
+  #intro-gate .unlock-form { gap:9px; }
+  #intro-gate .unlock-form label { font-size:22px; }
+  #gate-password { min-height:46px; padding-block:10px; }
+  #intro-gate .gate-unlock { min-height:44px; padding-block:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #intro-gate .gate-unlock,#gate-password { transition:none; }
+}
+
+/* One continuous cloud world, from password to collage. */
+body {
+  background: #a6bde7;
+}
+body::before, .grain {display:none;}
+#gate-dragon-scene {
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+}
+#intro-gate {
+  background:transparent;
+  opacity:1;
+  transition:none;
+}
+#intro-gate.is-unlocking {opacity:1;pointer-events:none;}
+#intro-gate .gate-layout {
+  opacity:1;
+  transition:opacity .35s ease,transform .48s cubic-bezier(.3,.7,.3,1);
+}
+#intro-gate.is-unlocking .gate-layout {
+  opacity:0;
+  transform:translateY(calc(clamp(32px,6svh,65px) - 52px)) scale(.94);
+}
+body main {
+  z-index:1;
+  padding:clamp(142px,28svh,302px) clamp(14px,2.6vw,38px) 34px;
+  min-height:100svh;
+  justify-content:center;
+  opacity:1;
+  transform:translateY(0) scale(1);
+  transition:opacity .68s ease,transform .78s cubic-bezier(.19,.85,.25,1);
+}
+body.gate-locked main {
+  visibility:hidden;
+  opacity:0;
+  transform:translateY(40px) scale(.965);
+}
+body.gate-revealing main {
+  visibility:visible;
+}
+/* Leave ample headroom for the dragon while letting the date fill the remaining space. */
+body main .collage {
+  width:min(100%,1500px,calc((100svh - clamp(142px,28svh,302px) - 42px) * 2.64));
+}
+body main .fillers .edge {
+  fill:#edf2ff38;
+  stroke:#424a67;
+  opacity:.95;
+}
+body main .fillers .echo {stroke:#656a90;opacity:.58}
+body main .paper {filter:drop-shadow(2px 6px 6px #243b6859)}
+body main .paper:hover,body main .paper:focus-visible {filter:drop-shadow(2px 10px 9px #243b6878)}
+body main .message-trigger {
+  background:#f7f4ffdf;
+  color:#344569;
+  font:700 clamp(14px,1.3vw,17px)/1.2 'Nunito',ui-rounded,sans-serif;
+  border:1px solid #fff;
+  border-radius:999px;
+  box-shadow:0 4px 14px #35456c32,inset 0 1px 0 #fff;
+  transform:none;
+  backdrop-filter:blur(10px);
+}
+body main .message-trigger:hover,body main .message-trigger:focus-visible {
+  background:#fff;
+  transform:translateY(-2px);
+}
+body .collage-sticker.sticker-left {top:clamp(14px,3svh,30px)}
+body .collage-sticker.sticker-right {bottom:clamp(12px,2.5svh,30px)}
+body dialog,body #message-dialog {
+  background:linear-gradient(155deg,#f8f5ff,#e8effc);
+  border:1px solid #ffffffdc;
+  color:#344569;
+  box-shadow:0 20px 65px #25345e55;
+  border-radius:20px;
+}
+body dialog::backdrop {background:#273b7080;backdrop-filter:blur(8px)}
+body .close,body .controls button {
+  background:#ffffffa8;color:#344569;border-color:#c4cfea;
+  font-family:'Nunito',ui-rounded,sans-serif;
+}
+body .close {font-size:25px;}
+body .controls button:hover,body .close:hover {background:#dce6fd;}
+body #message-content {color:#344569;}
+@media(max-width:700px){
+  body main {padding:clamp(150px,30svh,280px) 16px 92px;}
+  body main .collage {width:min(100%,520px);gap:64px;}
+  body .collage-sticker.sticker-right {bottom:16px;}
+}
+@media(max-height:540px) and (min-width:701px){
+  body main {padding-top:clamp(85px,28svh,144px);min-height:100svh;padding-bottom:24px;}
+  body main .collage {width:min(100%,calc((100svh - clamp(85px,28svh,144px) - 32px) * 2.64));}
+}
+@media(prefers-reduced-motion:reduce){
+  body main,#intro-gate .gate-layout {transition:none;}
+}
+body main .message-action {top:calc(50% + (clamp(142px,28svh,302px) - 34px) / 2);}
+@media(max-width:700px){
+  body main .message-action {top:calc(50% + (clamp(150px,30svh,280px) - 92px) / 2);}
+}
+@media(max-height:540px) and (min-width:701px){
+  body main .message-action {top:calc(50% + (clamp(85px,28svh,144px) - 24px) / 2);}
+}
+
+/* Additional animated portrait stickers, scattered in the open sky around the date. */
+body main .sticker-copy {
+  width:clamp(38px,min(5.8vw,9svh),84px);
+  right:auto;bottom:auto;left:auto;top:auto;
+}
+body main .sticker-copy-3 {right:10%;top:16svh;transform:rotate(12deg);}
+body main .sticker-copy-4 {left:12%;bottom:clamp(12px,2.2svh,25px);transform:rotate(-15deg) scale(.90);}
+@media(max-width:700px){
+  body main .sticker-copy {width:clamp(37px,11.5vw,62px);}
+  body main .sticker-copy-3 {left:auto;right:10%;top:92px;bottom:auto;}
+  body main .sticker-copy-4 {left:15px;bottom:13px;top:auto;right:auto;}
+}
+
+/* Keep each scrap in its number while giving it a barely perceptible drift. */
+body:not(.gate-locked) main .paper {
+  animation:float-memory var(--float-duration,7s) var(--float-delay,0s) ease-in-out infinite;
+}
+@keyframes float-memory {
+  0%,100% {translate:0 0;}
+  50% {translate:var(--float-x,1px) var(--float-y,-3px);}
+}
+body main .paper:hover,body main .paper:focus-visible {animation-play-state:paused;}
+/* Shooting stars sit between the cloudscape and the dragon. */
+#shooting-stars {position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
+.shooting-star {
+  position:absolute;left:var(--star-x);top:var(--star-y);
+  width:var(--star-size);height:2px;border-radius:50%;
+  background:linear-gradient(90deg,transparent,#e3e9ff8c 68%,#fff);
+  opacity:0;transform-origin:right center;
+  filter:drop-shadow(0 0 4px #f4f5ff);
+  animation:shoot-star 1.7s cubic-bezier(.28,.25,.55,.85) both;
+}
+.shooting-star::after {
+  content:'';position:absolute;right:0;top:-1px;width:4px;height:4px;
+  border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #dbe9ff;
+}
+@keyframes shoot-star {
+  0% {opacity:0;transform:translate(-15vw,-6vh) rotate(23deg) scaleX(.4);}
+  17% {opacity:.95;}
+  65% {opacity:.8;}
+  100% {opacity:0;transform:translate(39vw,17vh) rotate(23deg) scaleX(1.15);}
+}
+/* On opening the message, soft banks of cloud drift across the scene. */
+#cloud-sweep {position:fixed;inset:0;overflow:hidden;z-index:120;pointer-events:none;visibility:hidden;}
+#cloud-sweep.sweeping {visibility:visible;}
+#cloud-sweep i {
+  position:absolute;width:155vw;height:110vh;left:-30vw;opacity:0;
+  background:
+    radial-gradient(ellipse at 55% 48%,#fff9f5e8,transparent 74%),
+    url('dragon-entrance/sky.webp') center bottom/cover no-repeat;
+  mask-image:radial-gradient(ellipse 49% 42% at 50% 50%,#000 25%,#000d 58%,transparent 100%);
+  filter:blur(11px);will-change:transform,opacity;
+}
+#cloud-sweep i:nth-child(1) {top:-35vh;}
+#cloud-sweep i:nth-child(2) {top:5vh;}
+#cloud-sweep i:nth-child(3) {top:40vh;}
+#cloud-sweep.sweeping i:nth-child(1) {animation:sweep-cloud-left 1.4s ease-in-out both;}
+#cloud-sweep.sweeping i:nth-child(2) {animation:sweep-cloud-right 1.42s ease-in-out both;}
+#cloud-sweep.sweeping i:nth-child(3) {animation:sweep-cloud-left 1.44s ease-in-out both;}
+@keyframes sweep-cloud-left {
+  0% {transform:translateX(-105vw);opacity:0;}
+  28% {opacity:.97;}
+  45%,55% {transform:translateX(0);opacity:.98;}
+  100% {transform:translateX(110vw);opacity:0;}
+}
+@keyframes sweep-cloud-right {
+  0% {transform:translateX(105vw);opacity:0;}
+  28% {opacity:.97;}
+  45%,55% {transform:translateX(0);opacity:.98;}
+  100% {transform:translateX(-110vw);opacity:0;}
+}
+body #reader::backdrop {backdrop-filter:blur(4px);}
+@media(prefers-reduced-motion:reduce){
+  body main .paper,.shooting-star,#cloud-sweep i {animation:none!important;}
+  #cloud-sweep {display:none!important;}
+}
+
+/* Handmade lilies, spread irregularly through both sky scenes. */
+.lily-layer {
+  position:absolute;inset:0;
+  pointer-events:none;user-select:none;
+  overflow:hidden;
+}
+#intro-gate .lily-login {z-index:1;opacity:1;transition:opacity .42s ease,transform .7s ease;}
+#intro-gate.is-unlocking .lily-login {opacity:0;transform:scale(1.035);}
+body main .lily-collage {z-index:0;}
+.lily-sticker {
+  display:block;position:absolute;
+  left:var(--x);top:var(--y);
+  width:clamp(20px,calc(var(--size)*.8 + .6vw),var(--size));
+  height:auto;
+  transform:translate(-50%,-50%) rotate(var(--angle));
+  filter:drop-shadow(1px 3px 2px #37457835);
+  opacity:.94;
+  animation:lily-drift 9s var(--delay) ease-in-out infinite;
+}
+@keyframes lily-drift {
+  0%,100% {translate:0 0;rotate:0deg;}
+  50% {translate:1px -5px;rotate:3deg;}
+}
+@media(max-width:700px) {
+  .lily-sticker {width:clamp(22px,calc(var(--size)*.62),42px);}
+  .lily-login .lily-sticker:nth-child(3n) {opacity:.86;}
+  .lily-login .lily-sticker:nth-child(4) {left:19%;top:27%;}
+  .lily-login .lily-sticker:nth-child(8) {left:37%;top:91%;}
+  .lily-login .lily-sticker:nth-child(12) {left:88%;top:38%;}
+  .lily-collage .lily-sticker:nth-child(2) {left:12%;top:26%;}
+  .lily-collage .lily-sticker:nth-child(3) {left:91%;top:38%;}
+  .lily-collage .lily-sticker:nth-child(6) {left:12%;top:53%;}
+  .lily-collage .lily-sticker:nth-child(7) {left:27%;top:94%;}
+  .lily-collage .lily-sticker:nth-child(8) {left:74%;top:94%;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .lily-sticker {animation:none;}
+  #intro-gate .lily-login {transition:none;}
+}
+@media(max-width:700px){
+  .lily-collage .lily-sticker:nth-child(9) {left:7%;top:46%;}
+  .lily-collage .lily-sticker:nth-child(10) {left:92%;top:78%;}
+}
+
+/* A brief welcome guide appears over the newly unlocked collage. */
+body #welcome-guide {
+  width:min(90vw, 420px);
+  max-height:calc(100svh - 32px);
+  padding:clamp(24px,5vw,36px);
+  text-align:center;
+  font-family:'Nunito',ui-rounded,sans-serif;
+  background:linear-gradient(155deg,#fffcff,#edf3ff);
+  border:1px solid #fff;
+  border-radius:26px;
+  box-shadow:0 24px 80px #23375655;
+  color:#344569;
+}
+body #welcome-guide::backdrop {
+  background:#52688d56;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.guide-lily {
+  display:block;width:68px;height:68px;object-fit:contain;margin:0 auto 8px;
+  transform:rotate(-9deg);
+  filter:drop-shadow(0 4px 4px #394d8135);
+}
+#welcome-guide h2 {
+  font:700 clamp(22px,5.5vw,27px)/1.22 'Nunito',ui-rounded,sans-serif;
+  letter-spacing:-.025em;margin:2px 0 12px;
+}
+#welcome-guide p {font-size:17px;line-height:1.55;margin:0 0 12px;}
+#welcome-guide .guide-tip {font-size:16px;color:#526485;margin-bottom:23px;}
+#start-exploring {
+  min-height:46px;padding:10px 28px;border:1px solid #fff;border-radius:999px;
+  background:#657aa6;color:#fff;font:700 16px 'Nunito',ui-rounded,sans-serif;
+  box-shadow:0 5px 14px #425e9360;cursor:pointer;
+}
+#start-exploring:hover {background:#536a98;}
+#start-exploring:focus-visible {outline:2px solid #405a8a;outline-offset:4px;}
+.paper-message {
+  margin:14px 4px 6px;padding:16px 20px;border-radius:12px;
+  background:#ffffffa8;color:#344569;white-space:pre-wrap;overflow-wrap:anywhere;
+  font:17px/1.7 'Nunito',ui-rounded,sans-serif;
+}
+.paper-message[hidden] {display:none;}
+
+/* Move focus to the collage container, not the first scrap, after the guide. */
+body main:focus {outline:none;}
+body main .paper:focus-visible {
+  outline:none;
+  filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #334a84) drop-shadow(2px 10px 9px #243b6878);
+}
+
+/* Each opened scrap has its own visible letter space, even before text is added. */
+body #reader .paper-reader-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  align-items:start;gap:clamp(14px,2.5vw,28px);
+}
+body #reader .paper-view {min-width:0;min-height:110px;}
+body #reader .paper-view.turned {height:clamp(140px,40svh,390px);}
+body #reader .paper-view.turned img {width:min(39svh,34vw);max-width:none;}
+body #reader .paper-view.turned.zoomed img {width:900px;}
+.paper-letter {
+  min-width:0;min-height:clamp(240px,39svh,410px);
+  padding:22px 22px 25px;
+  border:1px solid #fff;
+  border-radius:12px;
+  background:#fffdfde0;
+  box-shadow:0 3px 13px #34456914;
+}
+.paper-letter h2 {
+  font:700 18px/1.4 'Nunito',ui-rounded,sans-serif;
+  margin:0 0 12px;color:#344569;
+}
+body #reader .paper-message {
+  min-height:170px;margin:0;padding:0;
+  border-radius:0;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 30px,#b6c5df55 30px,#b6c5df55 31px);
+  font:17px/31px 'Nunito',ui-rounded,sans-serif;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+@media(max-width:700px) {
+  body #reader .paper-reader-layout {grid-template-columns:1fr;gap:12px;}
+  body #reader .paper-view:not(.zoomed) img {max-height:34svh;}
+  body #reader .paper-view.turned:not(.zoomed) {height:30svh;}
+  body #reader .paper-view.turned:not(.zoomed) img {width:min(30svh,65vw);max-height:none;}
+  .paper-letter {min-height:200px;padding:16px 18px;}
+  body #reader .paper-message {min-height:130px;}
+}
+body #reader .paper-reader-layout {align-items:center;}
+body #reader .paper-view {padding:14px 12px;}
+body #reader .paper-view img {filter:url(#paper-finish);}
